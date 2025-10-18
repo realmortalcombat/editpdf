@@ -1,0 +1,1415 @@
+@use 'sass:color';
+@use 'variables' as *;
+@use 'mixins' as *;
+@use 'notifications';
+
+// Global Styles
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: $font-family-primary;
+  line-height: 1.6;
+  color: $text-primary;
+  background: $gradient-primary;
+  min-height: 100vh;
+}
+
+// App Layout
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+// Navbar Styles
+.navbar {
+  @include glass-effect;
+  padding: $spacing-md $spacing-xl;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: $shadow-md;
+
+  &__container {
+    @include flex-between;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  &__brand {
+    font-size: $font-size-xl;
+    font-weight: 700;
+    color: $white;
+    text-decoration: none;
+    @include hover-lift;
+  }
+
+  &__nav {
+    display: flex;
+    gap: $spacing-lg;
+    align-items: center;
+  }
+
+  &__link {
+    color: $white;
+    text-decoration: none;
+    font-weight: 500;
+    padding: $spacing-sm $spacing-md;
+    border-radius: $border-radius-md;
+    @include transition(background-color);
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+  }
+
+  &__button {
+    @include button-primary;
+    border-radius: $border-radius-md;
+    font-weight: 600;
+    @include hover-lift;
+
+    &:hover {
+      box-shadow: $shadow-lg;
+    }
+  }
+}
+
+// Main Content
+.main-content {
+  flex: 1;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 80px); // Full height minus navbar
+}
+
+// PDF Viewer Container
+.pdf-container {
+  width: 100%;
+  background: transparent;
+  overflow: hidden;
+  @include transition(all);
+  flex: 1; // Take all available space
+  display: flex;
+  flex-direction: column;
+
+  &--fullscreen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    max-width: none;
+    border-radius: 0;
+    z-index: 2000;
+  }
+
+  &__header {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(20px);
+    padding: 15px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    flex-shrink: 0;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+
+  &__title {
+    font-size: $font-size-lg;
+    font-weight: 600;
+    color: $white;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  }
+
+  &__controls {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  &__button {
+    @include button-reset;
+    padding: $spacing-sm;
+    border-radius: $border-radius-sm;
+    color: $white;
+    @include transition(all);
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    &--primary {
+      background: transparent;
+      color: $white;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.2);
+      }
+    }
+  }
+
+  &__viewer {
+    width: 100%;
+    flex: 1;
+    border: none;
+    display: block;
+    background: $white;
+    height: 100%;
+
+    .pdf-container--fullscreen & {
+      height: calc(100vh - 60px);
+    }
+  }
+}
+
+// Footer Styles
+.footer {
+  background: rgba(0, 0, 0, 0.2);
+  padding: $spacing-lg $spacing-xl;
+  text-align: center;
+  color: $white;
+  margin-top: auto;
+  flex-shrink: 0; // Don't shrink the footer
+
+  &__content {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  &__text {
+    font-size: $font-size-sm;
+    opacity: 0.8;
+    margin-bottom: $spacing-sm;
+  }
+
+  &__links {
+    display: flex;
+    justify-content: center;
+    gap: $spacing-lg;
+    flex-wrap: wrap;
+  }
+
+  &__link {
+    color: $white;
+    text-decoration: none;
+    font-size: $font-size-sm;
+    opacity: 0.8;
+    @include transition(opacity);
+
+    &:hover {
+      opacity: 1;
+    }
+  }
+}
+
+// Responsive Design
+@include responsive(sm) {
+  .navbar {
+    padding: $spacing-sm $spacing-lg;
+  }
+
+  .main-content {
+    padding: 0;
+  }
+
+  .pdf-container {
+    &__header {
+      gap: $spacing-sm;
+      padding: $spacing-sm $spacing-md;
+    }
+    
+    &__toolbar-section {
+      order: 1;
+      width: 100%;
+      justify-content: center;
+      
+      .pdf-edit-toolbar {
+        &__content {
+          position: fixed;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          max-width: 95vw;
+          max-height: 80vh;
+          overflow-y: auto;
+          left: 50%;
+        }
+      }
+    }
+    
+    &__page-controls {
+      order: 2;
+      flex: none;
+    }
+    
+    &__controls {
+      order: 3;
+      justify-content: center;
+      flex-direction: row;
+    }
+    
+    &__viewer {
+      height: 60vh;
+    }
+  }
+}
+
+@include responsive(md) {
+  .navbar__nav {
+    gap: $spacing-xl;
+  }
+}
+
+// Text Edit Modal
+.text-edit-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &__overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+  }
+
+  &__content {
+    position: relative;
+    background: $white;
+    border-radius: $border-radius-lg;
+    box-shadow: $shadow-xl;
+    max-width: 500px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+
+  &__header {
+    @include flex-between;
+    padding: $spacing-lg;
+    border-bottom: 1px solid $gray-200;
+
+    h3 {
+      margin: 0;
+      color: $text-primary;
+      font-size: $font-size-lg;
+      font-weight: 600;
+    }
+  }
+
+  &__close {
+    @include button-reset;
+    font-size: $font-size-xl;
+    color: $text-secondary;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: $border-radius-sm;
+    @include transition(all);
+
+    &:hover:not(:disabled) {
+      background: $gray-100;
+      color: $text-primary;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  &__body {
+    padding: $spacing-lg;
+  }
+
+  &__field {
+    margin-bottom: $spacing-lg;
+
+    label {
+      display: block;
+      margin-bottom: $spacing-sm;
+      font-weight: 500;
+      color: $text-primary;
+    }
+  }
+
+  &__original {
+    padding: $spacing-sm $spacing-md;
+    background: $gray-100;
+    border-radius: $border-radius-sm;
+    color: $text-secondary;
+    font-style: italic;
+    border: 1px solid $gray-200;
+  }
+
+  &__input {
+    width: 100%;
+    padding: $spacing-sm $spacing-md;
+    border: 1px solid $gray-300;
+    border-radius: $border-radius-sm;
+    font-size: $font-size-base;
+    @include transition(border-color);
+
+    &:focus {
+      outline: none;
+      border-color: $primary-color;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    &:disabled {
+      background: $gray-100;
+      cursor: not-allowed;
+    }
+  }
+
+  &__controls {
+    display: flex;
+    gap: $spacing-lg;
+    flex-wrap: wrap;
+  }
+
+  &__control {
+    flex: 1;
+    min-width: 120px;
+
+    label {
+      display: block;
+      margin-bottom: $spacing-xs;
+      font-size: $font-size-sm;
+      font-weight: 500;
+      color: $text-primary;
+    }
+  }
+
+  &__number {
+    width: 100%;
+    padding: $spacing-xs $spacing-sm;
+    border: 1px solid $gray-300;
+    border-radius: $border-radius-sm;
+    font-size: $font-size-sm;
+    text-align: center;
+    @include transition(border-color);
+
+    &:focus {
+      outline: none;
+      border-color: $primary-color;
+    }
+
+    &:disabled {
+      background: $gray-100;
+      cursor: not-allowed;
+    }
+  }
+
+  &__select {
+    width: 100%;
+    padding: $spacing-xs $spacing-sm;
+    border: 1px solid $gray-300;
+    border-radius: $border-radius-sm;
+    font-size: $font-size-sm;
+    background: $white;
+    @include transition(border-color);
+
+    &:focus {
+      outline: none;
+      border-color: $primary-color;
+    }
+
+    &:disabled {
+      background: $gray-100;
+      cursor: not-allowed;
+    }
+  }
+
+  &__footer {
+    display: flex;
+    gap: $spacing-sm;
+    justify-content: flex-end;
+    padding: $spacing-lg;
+    border-top: 1px solid $gray-200;
+  }
+
+  &__cancel {
+    @include button-reset;
+    padding: $spacing-sm $spacing-lg;
+    border: 1px solid $gray-300;
+    border-radius: $border-radius-sm;
+    background: $white;
+    color: $text-primary;
+    font-weight: 500;
+    @include transition(all);
+
+    &:hover:not(:disabled) {
+      background: $gray-100;
+      border-color: $gray-400;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  &__save {
+    @include button-reset;
+    padding: $spacing-sm $spacing-lg;
+    border-radius: $border-radius-sm;
+    background: $gradient-accent;
+    color: $white;
+    font-weight: 600;
+    @include transition(all);
+
+    &:hover:not(:disabled) {
+      box-shadow: $shadow-md;
+      transform: translateY(-1px);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+  }
+
+  &__hint {
+    padding: $spacing-sm $spacing-lg;
+    background: $gray-50;
+    color: $text-secondary;
+    font-size: $font-size-xs;
+    text-align: center;
+    border-top: 1px solid $gray-200;
+  }
+}
+
+// PDF Edit Toolbar
+.pdf-edit-toolbar {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  padding: $spacing-md $spacing-lg;
+  flex-shrink: 0;
+
+  &__header {
+    @include flex-between;
+    margin-bottom: $spacing-md;
+  }
+
+  &__toggle {
+    @include button-reset;
+    background: rgba(255, 255, 255, 0.1);
+    color: $white;
+    padding: $spacing-sm $spacing-md;
+    border-radius: $border-radius-sm;
+    font-weight: 500;
+    @include transition(all);
+
+    &:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  &__loading {
+    color: $white;
+    font-size: $font-size-sm;
+    opacity: 0.8;
+  }
+
+  &__content {
+    animation: slideDown 0.3s ease-out;
+  }
+
+  &__tools {
+    display: flex;
+    gap: $spacing-sm;
+    flex-wrap: wrap;
+    margin-bottom: $spacing-md;
+  }
+
+  &__tool {
+    @include button-reset;
+    background: rgba(255, 255, 255, 0.1);
+    color: $white;
+    padding: $spacing-sm;
+    border-radius: $border-radius-sm;
+    font-size: $font-size-lg;
+    min-width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    @include transition(all);
+
+    &:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-1px);
+    }
+
+    &.active {
+      background: rgba(255, 255, 255, 0.3);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  &__panel {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: $border-radius-md;
+    padding: $spacing-md;
+    margin-top: $spacing-md;
+  }
+
+  &__input-group {
+    display: flex;
+    gap: $spacing-sm;
+    margin-bottom: $spacing-md;
+  }
+
+  &__text-input {
+    flex: 1;
+    padding: $spacing-sm $spacing-md;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: $border-radius-sm;
+    background: rgba(255, 255, 255, 0.1);
+    color: $white;
+    font-size: $font-size-base;
+
+    &::placeholder {
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    &:focus {
+      outline: none;
+      border-color: rgba(255, 255, 255, 0.5);
+      background: rgba(255, 255, 255, 0.15);
+    }
+  }
+
+  &__add-btn {
+    @include button-reset;
+    background: $gradient-accent;
+    color: $white;
+    padding: $spacing-sm $spacing-md;
+    border-radius: $border-radius-sm;
+    font-weight: 500;
+    @include transition(all);
+
+    &:hover:not(:disabled) {
+      box-shadow: $shadow-md;
+      transform: translateY(-1px);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  &__controls {
+    display: flex;
+    gap: $spacing-md;
+    flex-wrap: wrap;
+  }
+
+  &__number-input {
+    width: 80px;
+    padding: $spacing-xs $spacing-sm;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: $border-radius-sm;
+    background: rgba(255, 255, 255, 0.1);
+    color: $white;
+    text-align: center;
+
+    &:focus {
+      outline: none;
+      border-color: rgba(255, 255, 255, 0.5);
+    }
+  }
+
+  &__select {
+    padding: $spacing-xs $spacing-sm;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: $border-radius-sm;
+    background: rgba(255, 255, 255, 0.1);
+    color: $white;
+
+    &:focus {
+      outline: none;
+      border-color: rgba(255, 255, 255, 0.5);
+    }
+
+    option {
+      background: $text-primary;
+      color: $white;
+    }
+  }
+
+  &__rotate-btn {
+    @include button-reset;
+    background: rgba(255, 255, 255, 0.1);
+    color: $white;
+    padding: $spacing-sm $spacing-md;
+    border-radius: $border-radius-sm;
+    font-size: $font-size-sm;
+    @include transition(all);
+
+    &:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  label {
+    color: $white;
+    font-size: $font-size-sm;
+    font-weight: 500;
+    margin-right: $spacing-sm;
+  }
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// PDF Container Error State
+.pdf-container--error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: $border-radius-lg;
+  margin: $spacing-lg;
+}
+
+.pdf-container__error {
+  text-align: center;
+  color: $white;
+  max-width: 400px;
+
+  h3 {
+    font-size: $font-size-xl;
+    margin-bottom: $spacing-md;
+    color: #ff6b6b;
+  }
+
+  p {
+    margin-bottom: $spacing-lg;
+    opacity: 0.9;
+  }
+}
+
+.pdf-container__retry-btn {
+  @include button-reset;
+  background: $gradient-accent;
+  color: $white;
+  padding: $spacing-sm $spacing-lg;
+  border-radius: $border-radius-md;
+  font-weight: 600;
+  @include transition(all);
+
+  &:hover {
+    box-shadow: $shadow-md;
+    transform: translateY(-1px);
+  }
+}
+
+// PDF Container Loading State
+.pdf-container__loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-md;
+  padding: $spacing-xl;
+  color: $white;
+  font-size: $font-size-lg;
+}
+
+.pdf-container__spinner {
+  width: 24px;
+  height: 24px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top: 2px solid $white;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+// PDF Container Page Controls
+.pdf-container__page-controls {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  justify-content: center;
+}
+
+// Simple toolbar section
+.pdf-container__toolbar-section {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+
+.pdf-container__page-info {
+  color: $white;
+  font-weight: 500;
+  min-width: 120px;
+  text-align: center;
+}
+
+// PDF Container Toolbar Section
+.pdf-container__toolbar-section {
+  display: flex;
+  align-items: center;
+  position: relative;
+  
+  .pdf-edit-toolbar {
+    background: transparent;
+    border: none;
+    padding: 0;
+    backdrop-filter: none;
+    position: relative;
+    
+    &__header {
+      margin-bottom: 0;
+    }
+    
+    &__toggle {
+      background: rgba(255, 255, 255, 0.1);
+      color: $white;
+      padding: $spacing-xs $spacing-sm;
+      border-radius: $border-radius-sm;
+      font-weight: 500;
+      font-size: $font-size-sm;
+      @include transition(all);
+
+      &:hover:not(:disabled) {
+        background: rgba(255, 255, 255, 0.2);
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    }
+    
+    &__content {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      transform: none;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: $border-radius-md;
+      padding: $spacing-md;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      z-index: 1000;
+      min-width: 300px;
+      max-width: 90vw;
+    }
+    
+    &__tools {
+      display: flex;
+      gap: $spacing-xs;
+      flex-wrap: wrap;
+      margin-bottom: $spacing-sm;
+      justify-content: center;
+    }
+    
+    &__tool {
+      @include button-reset;
+      background: rgba(255, 255, 255, 0.1);
+      color: $white;
+      padding: $spacing-xs;
+      border-radius: $border-radius-sm;
+      font-size: $font-size-base;
+      min-width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      @include transition(all);
+
+      &:hover:not(:disabled) {
+        background: rgba(255, 255, 255, 0.2);
+        transform: translateY(-1px);
+      }
+
+      &.active {
+        background: rgba(255, 255, 255, 0.3);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    }
+    
+    &__panel {
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: $border-radius-sm;
+      padding: $spacing-sm;
+      margin-top: $spacing-sm;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    &__input-group {
+      display: flex;
+      gap: $spacing-xs;
+      margin-bottom: $spacing-sm;
+    }
+    
+    &__text-input {
+      flex: 1;
+      padding: $spacing-xs $spacing-sm;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: $border-radius-sm;
+      background: rgba(255, 255, 255, 0.1);
+      color: $white;
+      font-size: $font-size-sm;
+
+      &::placeholder {
+        color: rgba(255, 255, 255, 0.7);
+      }
+
+      &:focus {
+        outline: none;
+        border-color: rgba(255, 255, 255, 0.5);
+        background: rgba(255, 255, 255, 0.15);
+      }
+    }
+    
+    &__add-btn {
+      @include button-reset;
+      background: $gradient-accent;
+      color: $white;
+      padding: $spacing-xs $spacing-sm;
+      border-radius: $border-radius-sm;
+      font-weight: 500;
+      font-size: $font-size-sm;
+      @include transition(all);
+
+      &:hover:not(:disabled) {
+        box-shadow: $shadow-md;
+        transform: translateY(-1px);
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    }
+    
+    &__controls {
+      display: flex;
+      gap: $spacing-sm;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    
+    &__number-input {
+      width: 60px;
+      padding: $spacing-xs;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: $border-radius-sm;
+      background: rgba(255, 255, 255, 0.1);
+      color: $white;
+      text-align: center;
+      font-size: $font-size-xs;
+
+      &:focus {
+        outline: none;
+        border-color: rgba(255, 255, 255, 0.5);
+      }
+    }
+    
+    &__select {
+      padding: $spacing-xs;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: $border-radius-sm;
+      background: rgba(255, 255, 255, 0.1);
+      color: $white;
+      font-size: $font-size-xs;
+
+      &:focus {
+        outline: none;
+        border-color: rgba(255, 255, 255, 0.5);
+      }
+
+      option {
+        background: $text-primary;
+        color: $white;
+      }
+    }
+    
+    &__rotate-btn {
+      @include button-reset;
+      background: rgba(255, 255, 255, 0.1);
+      color: $white;
+      padding: $spacing-xs $spacing-sm;
+      border-radius: $border-radius-sm;
+      font-size: $font-size-xs;
+      @include transition(all);
+
+      &:hover:not(:disabled) {
+        background: rgba(255, 255, 255, 0.2);
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    }
+
+    label {
+      color: $white;
+      font-size: $font-size-xs;
+      font-weight: 500;
+      margin-right: $spacing-xs;
+    }
+  }
+}
+
+// Skeleton Loader Styles
+.skeleton-box {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.5s infinite;
+  border-radius: $border-radius-sm;
+}
+
+.skeleton-text {
+  &__line {
+    height: 1em;
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: skeleton-loading 1.5s infinite;
+    border-radius: $border-radius-sm;
+    margin-bottom: 0.5em;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+}
+
+.skeleton-button {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.5s infinite;
+  border-radius: $border-radius-sm;
+}
+
+.skeleton-card {
+  background: $white;
+  border-radius: $border-radius-md;
+  box-shadow: $shadow-sm;
+  overflow: hidden;
+
+  &__image {
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: skeleton-loading 1.5s infinite;
+  }
+
+  &__content {
+    padding: $spacing-md;
+  }
+
+  &__actions {
+    display: flex;
+    gap: $spacing-sm;
+    margin-top: $spacing-md;
+  }
+}
+
+.skeleton-pdf-viewer {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: $border-radius-lg;
+  padding: $spacing-lg;
+
+  &__toolbar {
+    display: flex;
+    gap: $spacing-sm;
+    margin-bottom: $spacing-md;
+  }
+
+  &__controls {
+    display: flex;
+    align-items: center;
+    gap: $spacing-md;
+    margin-bottom: $spacing-lg;
+  }
+
+  &__content {
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: skeleton-loading 1.5s infinite;
+    border-radius: $border-radius-md;
+  }
+}
+
+.skeleton-toolbar {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: $border-radius-md;
+  padding: $spacing-md;
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: $spacing-md;
+  }
+
+  &__tools {
+    display: flex;
+    gap: $spacing-sm;
+    flex-wrap: wrap;
+  }
+
+  &__tool {
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: skeleton-loading 1.5s infinite;
+    border-radius: $border-radius-sm;
+  }
+}
+
+@keyframes skeleton-loading {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+// Confirmation Modal Styles
+.confirmation-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+}
+
+.confirmation-modal {
+  background: $white;
+  border-radius: $border-radius-lg;
+  box-shadow: $shadow-xl;
+  max-width: 500px;
+  width: 90%;
+  max-height: 80vh;
+  overflow: hidden;
+  animation: modalSlideIn 0.3s ease-out;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: $spacing-md;
+    padding: $spacing-lg;
+    border-bottom: 1px solid $gray-200;
+  }
+
+  &__icon {
+    font-size: $font-size-xl;
+  }
+
+  &__title {
+    margin: 0;
+    color: $text-primary;
+    font-size: $font-size-lg;
+    font-weight: 600;
+  }
+
+  &__body {
+    padding: $spacing-lg;
+  }
+
+  &__message {
+    color: $text-secondary;
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  &__footer {
+    display: flex;
+    gap: $spacing-sm;
+    justify-content: flex-end;
+    padding: $spacing-lg;
+    border-top: 1px solid $gray-200;
+  }
+
+  &__button {
+    @include button-reset;
+    padding: $spacing-sm $spacing-lg;
+    border-radius: $border-radius-sm;
+    font-weight: 500;
+    @include transition(all);
+
+    &--secondary {
+      border: 1px solid $gray-300;
+      background: $white;
+      color: $text-primary;
+
+      &:hover:not(:disabled) {
+        background: $gray-100;
+        border-color: $gray-400;
+      }
+    }
+
+    &--primary {
+      background: $gradient-accent;
+      color: $white;
+
+      &:hover:not(:disabled) {
+        box-shadow: $shadow-md;
+        transform: translateY(-1px);
+      }
+
+      &--warning {
+        background: #f59e0b;
+      }
+
+      &--danger {
+        background: #ef4444;
+      }
+
+      &--info {
+        background: #3b82f6;
+      }
+
+      &--success {
+        background: #10b981;
+      }
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+  }
+
+  &__hint {
+    padding: $spacing-sm $spacing-lg;
+    background: $gray-50;
+    color: $text-secondary;
+    font-size: $font-size-xs;
+    text-align: center;
+    border-top: 1px solid $gray-200;
+  }
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+// Error Boundary Styles
+.error-boundary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  padding: $spacing-xl;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: $border-radius-lg;
+  margin: $spacing-lg;
+
+  &__content {
+    text-align: center;
+    color: $white;
+    max-width: 500px;
+  }
+
+  &__icon {
+    font-size: 4rem;
+    margin-bottom: $spacing-lg;
+  }
+
+  &__title {
+    font-size: $font-size-xl;
+    margin-bottom: $spacing-md;
+    color: #ff6b6b;
+  }
+
+  &__message {
+    margin-bottom: $spacing-lg;
+    opacity: 0.9;
+    line-height: 1.6;
+  }
+
+  &__details {
+    margin: $spacing-lg 0;
+    text-align: left;
+  }
+
+  &__summary {
+    cursor: pointer;
+    padding: $spacing-sm;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: $border-radius-sm;
+    margin-bottom: $spacing-sm;
+    font-weight: 500;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+  }
+
+  &__error-info {
+    background: rgba(0, 0, 0, 0.3);
+    padding: $spacing-md;
+    border-radius: $border-radius-sm;
+    font-family: monospace;
+    font-size: $font-size-sm;
+
+    h4 {
+      margin-bottom: $spacing-sm;
+      color: #ff6b6b;
+    }
+
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-bottom: $spacing-md;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
+
+  &__actions {
+    display: flex;
+    gap: $spacing-sm;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  &__button {
+    @include button-reset;
+    padding: $spacing-sm $spacing-lg;
+    border-radius: $border-radius-md;
+    font-weight: 600;
+    @include transition(all);
+
+    &--primary {
+      background: $gradient-accent;
+      color: $white;
+
+      &:hover {
+        box-shadow: $shadow-md;
+        transform: translateY(-1px);
+      }
+    }
+
+    &--secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: $white;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.2);
+      }
+    }
+
+    &--tertiary {
+      background: transparent;
+      color: $white;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.1);
+      }
+    }
+  }
+}
+
+// Loading text styles
+.pdf-container__loading-text {
+  margin-left: $spacing-md;
+  font-size: $font-size-lg;
+  color: $white;
+}
+
+// Utility Classes
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
